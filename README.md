@@ -1,93 +1,101 @@
-# Simple zsh Script to Run Boltz2
+# run_boltz.zsh
 
+A minimal, production-ready shell wrapper for running [Boltz-1/Boltz-2](https://github.com/jwohlwend/boltz) structure predictions from the command line. Handles logging, runtime tracking, and input sanitisation automatically so every run is reproducible and auditable.
 
+---
 
-## Getting started
+## Features
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Timestamped log files** — every run writes to `boltz_run_YYYYMMDD_HHMMSS.log`; nothing is ever silently overwritten
+- **Runtime tracking** — total wall-clock time reported at the end of each run
+- **Input sanitisation** — removes macOS/Linux hidden dot-files (`.DS_Store`, `._*`, etc.) from the inputs directory before prediction
+- **MPS fallback** — sets `PYTORCH_ENABLE_MPS_FALLBACK=1` for Apple Silicon compatibility
+- **Unified stdout + log** — all output is tee'd to the terminal and the log file simultaneously via `2>&1 | tee`
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## Requirements
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- [Boltz](https://github.com/jwohlwend/boltz) installed and on your `$PATH`
+- `zsh` (macOS default; also available on Linux)
+- A CUDA-capable GPU (the script passes `--accelerator gpu`)
+- Internet access if MSA server lookups are needed (`--use_msa_server`)
+
+---
+
+## Directory layout
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/Indaloman/simple-zsh-script-to-run-boltz2.git
-git branch -M main
-git push -uf origin main
+project/
+├── run_boltz.zsh       # this script
+├── inputs/             # place your input YAML / FASTA / CIF files here
+└── output/             # Boltz outputs written here (created automatically)
 ```
 
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.com/Indaloman/simple-zsh-script-to-run-boltz2/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```zsh
+chmod +x run_boltz.zsh
+./run_boltz.zsh
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+That's it. The script picks up all inputs from `./inputs/`, writes predictions to `./output/`, and creates a timestamped log in the current directory.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Configuration
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+All key parameters are set at the top of the script:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+| Variable | Default | Description |
+|---|---|---|
+| `INPUT_DIR` | `./inputs` | Directory containing Boltz input files |
+| `OUTPUT_DIR` | `./output` | Root output directory |
+| `LOGFILE` | `boltz_run_<timestamp>.log` | Per-run log filename |
 
-## License
-For open source projects, say how it is licensed.
+Boltz prediction flags can be edited directly in the `boltz predict` call:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Flag | Value | Notes |
+|---|---|---|
+| `--use_potentials` | — | Enables potential energy guidance during diffusion |
+| `--diffusion_samples` | `1` | Number of diffusion samples per input; increase for ensemble diversity |
+| `--use_msa_server` | — | Queries the ColabFold MSA server; remove for purely local runs |
+| `--num_workers` | `8` | DataLoader workers; tune to your CPU core count |
+| `--accelerator` | `gpu` | Use `cpu` for debugging on machines without a GPU |
+
+---
+
+## Output
+
+Each run produces:
+
+```
+output/
+└── boltz_results_<input_name>/
+    ├── predictions/
+    │   └── <model>_model_0.cif      # ModelCIF-format predicted structure
+    ├── confidence_<model>_model_0.json
+    └── ...
+
+boltz_run_20250611_143022.log        # full stdout/stderr capture
+```
+
+Predicted structures are written as **ModelCIF** files. These can be loaded directly in PyMOL, UCSF ChimeraX, or processed downstream with tools such as [Biotite](https://www.biotite-python.org/) or a PLIP-based interaction pipeline.
+
+---
+
+## Notes
+
+- The `cleanup_input_dir` function removes hidden files silently before each run. This prevents spurious Boltz errors on macOS where Finder writes `._<filename>` resource fork files alongside legitimate inputs.
+- Log files accumulate in the working directory; archive or delete them periodically if running many predictions.
+- To run multiple diffusion samples for ensemble analysis, increase `--diffusion_samples` (e.g. `5`) and downstream results will include `model_0` through `model_N`.
+
+---
+
+## Author
+
+**Marc C. Deller, D.Phil.**  
+Structural biologist and drug discovery scientist  
+[marcdeller.com](https://marcdeller.com) · [marc@marcdeller.com](mailto:marc@marcdeller.com)
