@@ -1,6 +1,22 @@
-# run_boltz.zsh
+# 🚀 run_boltz.zsh
+
+> **A minimal, auditable wrapper for Boltz-1/2. Every run logged, timed, and reproducible.**
+
+![shell](https://img.shields.io/badge/shell-zsh-4EAA25?logo=gnubash&logoColor=white) ![engine](https://img.shields.io/badge/engine-Boltz--1/2-467FF7) ![platform](https://img.shields.io/badge/platform-macOS/Linux-555555) ![logging](https://img.shields.io/badge/logging-auditable-00897B) ![author](https://img.shields.io/badge/author-Marc%20C.%20Deller%2C%20D.Phil.-1C244B)
+
+<table>
+<tr>
+<td>🌐 <b>Website</b></td><td><a href="https://marcdeller.com" target="_blank" rel="noopener noreferrer">marcdeller.com</a></td>
+<td>✉️ <b>Contact</b></td><td><a href="mailto:marc@marcdeller.com">marc@marcdeller.com</a></td>
+<td>🐙 <b>GitHub</b></td><td><a href="https://github.com/bellcheddar/simple-zsh-script-to-run-boltz2" target="_blank" rel="noopener noreferrer">bellcheddar/simple-zsh-script-to-run-boltz2</a></td>
+</tr>
+</table>
+
+---
 
 A minimal, production-ready shell wrapper for running [Boltz-1/Boltz-2](https://github.com/jwohlwend/boltz) structure predictions from the command line. Handles logging, runtime tracking, and input sanitisation automatically so every run is reproducible and auditable.
+
+Why it matters: running co-folding predictions by hand invites silent failures: overwritten logs, stray macOS dot-files derailing a batch, no record of how long a run took or what flags were used. run_boltz.zsh wraps Boltz in a thin, production-minded shell layer that timestamps every log, tracks wall-clock runtime, sanitises the input directory, and tees output to both screen and file. It is useful for anyone running Boltz at scale or in a regulated setting where reproducibility and an audit trail matter: drop it in, point it at your inputs, and every prediction becomes self-documenting.
 
 ---
 
@@ -94,8 +110,15 @@ Predicted structures are written as **ModelCIF** files. These can be loaded dire
 
 ---
 
-## Author
+## 👤 Author
 
 **Marc C. Deller, D.Phil.**  
-Structural biologist and drug discovery scientist  
-[marcdeller.com](https://marcdeller.com) · [marc@marcdeller.com](mailto:marc@marcdeller.com)
+Structural biologist & drug discovery scientist  
+
+<table>
+<tr>
+<td>🌐</td><td><a href="https://marcdeller.com" target="_blank" rel="noopener noreferrer">marcdeller.com</a></td>
+<td>✉️</td><td><a href="mailto:marc@marcdeller.com">marc@marcdeller.com</a></td>
+<td>🐙</td><td><a href="https://github.com/bellcheddar/simple-zsh-script-to-run-boltz2" target="_blank" rel="noopener noreferrer">github.com/bellcheddar/simple-zsh-script-to-run-boltz2</a></td>
+</tr>
+</table>
